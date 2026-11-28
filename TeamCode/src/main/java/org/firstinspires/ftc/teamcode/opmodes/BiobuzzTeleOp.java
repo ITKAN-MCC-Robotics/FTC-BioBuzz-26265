@@ -173,10 +173,6 @@ public class BiobuzzTeleOp extends OpMode {
 
         // --- 4. Shooting Sequence Controls (A / B Buttons) ---
         if (gamepad1.a) {
-            if (!isShootingSequenceActive) {
-                // Clear any transfer stall state when starting shooting sequence
-                transfer.resetStall();
-            }
             isShootingSequenceActive = true;
             isManualGateOpen = false;
         } else if (gamepad1.b) {
@@ -198,7 +194,6 @@ public class BiobuzzTeleOp extends OpMode {
         } else {
             if (gamepad1.y) {
                 // Y button: clear transfer & intake jam by reversing transfer motor and opening gate
-                transfer.resetStall();
                 transfer.openShooterGate();
                 transfer.reverseTransfer();
             } else if (gamepad1.right_trigger > 0.1) {
@@ -251,7 +246,7 @@ public class BiobuzzTeleOp extends OpMode {
 
         autoaim.update(engageAutoaim, forceCenter, robotPedroX, robotPedroY, robotPedroHeadingRad, selectedAlliance == Alliance.BLUE);
 
-        // --- Update Transfer Stall Detection ---
+        // --- Update Transfer Mechanism ---
         transfer.update();
 
         // --- 8. Telemetry ---
@@ -280,7 +275,6 @@ public class BiobuzzTeleOp extends OpMode {
         telemetry.addData("--- TRANSFER ---", transfer.isServoAttached() ? "SERVO READY" : "SERVO UNCONFIGURED / NULL");
         telemetry.addData("Transfer Power", "%.2f", transfer.getTransferPower());
         telemetry.addData("Transfer Current", "%.2f A", transfer.getMotorCurrent());
-        telemetry.addData("Transfer Stall State", transfer.isStalled() ? "STALLED" : "NORMAL");
         telemetry.addData("Shooter Gate State", transfer.isShooterGateOpen() ? "OPEN" : "CLOSED");
         telemetry.addData("Gate Servo Position", "%.3f", transfer.getShooterGatePosition());
 

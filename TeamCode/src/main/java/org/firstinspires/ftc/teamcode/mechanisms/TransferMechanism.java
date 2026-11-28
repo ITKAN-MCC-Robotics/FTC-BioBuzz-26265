@@ -10,7 +10,6 @@ import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 /**
  * Transfer Mechanism for Biobuzz robot.
  * Controls the motor "transferMotor" and servos "shooterPgate" and "flowerRamp".
- * Includes current-based stall detection to prevent motor burnout and handle jams.
  */
 public class TransferMechanism {
     public static final double DEFAULT_TRANSFER_POWER = 1.0;
@@ -21,10 +20,6 @@ public class TransferMechanism {
     public static final double FLOWER_RAMP_CLOSED_POS = 0.75;
     public static final double FLOWER_RAMP_OPEN_POS = 0.44;
 
-    // Stall detection settings
-    public static final double STALL_CURRENT_THRESHOLD_AMPS = 4.1; // Current threshold in Amps
-    public static final long STALL_DURATION_MS = 250;              // Filter duration in ms to prevent false positives from inrush current
-
     private DcMotorEx transferMotor;
     private Servo shooterPgate;
     private Servo flowerRamp;
@@ -32,18 +27,11 @@ public class TransferMechanism {
     private boolean gateOpen = false;
     private boolean flowerRampOpen = false;
 
-    // Stall detection state
-    private boolean isStalled = false;
-    private long stallStartTimeMs = 0;
-
     /**
      * Initializes hardware for transfer motor, shooter gate servo, and flower ramp servo.
      * @param hwMap HardwareMap from OpMode
      */
     public void init(HardwareMap hwMap) {
-        // Reset stall state on init
-        resetStall();
-
         // Try hardware lookup for transfer motor with fallbacks (using DcMotorEx for current monitoring)
         transferMotor = getHardwareWithFallback(hwMap, DcMotorEx.class, "transferMotor");
         if (transferMotor != null) {
@@ -82,71 +70,21 @@ public class TransferMechanism {
     }
 
     /**
-     * Periodically monitors motor current draw and updates stall state.
+     * Periodically updates mechanism state.
      * Should be called in the OpMode loop.
      */
     public void update() {
-        if (transferMotor == null) return;
-
-        double currentAmps = getMotorCurrent();
-
-        // Monitor stall condition only when attempting to run motor forward
-        if (!isStalled && transferMotor.getPower() > 0.0) {
-            if (currentAmps >= STALL_CURRENT_THRESHOLD_AMPS) {
-                if (stallStartTimeMs == 0) {
-                    stallStartTimeMs = System.currentTimeMillis();
-                } else if (System.currentTimeMillis() - stallStartTimeMs >= STALL_DURATION_MS) {
-                    // Sustained high current draw indicates mechanical stall
-                    isStalled = true;
-                    transferMotor.setPower(0.0);
-                }
-            } else {
-                stallStartTimeMs = 0;
-            }
-        } else if (transferMotor.getPower() == 0.0 && !isStalled) {
-            stallStartTimeMs = 0;
-        }
+        // No-op
     }
 
     /**
      * Sets explicit transfer motor power.
-     * Blocked if the motor is currently stalled and attempting to run forward.
-     * Reversing the motor automatically clears the stall condition.
      * @param power Power level (-1.0 to 1.0)
      */
     public void setTransferPower(double power) {
-        // Reversing motor clears stall state
-        if (power < 0.0) {
-            resetStall();
-        }
-
-        // Block forward motor operation while stalled
-        if (isStalled && power > 0.0) {
-            if (transferMotor != null) {
-                transferMotor.setPower(0.0);
-            }
-            return;
-        }
-
         if (transferMotor != null) {
             transferMotor.setPower(power);
         }
-    }
-
-    /**
-     * Resets the stall flag and timer, allowing the motor to run forward again.
-     */
-    public void resetStall() {
-        isStalled = false;
-        stallStartTimeMs = 0;
-    }
-
-    /**
-     * Returns whether the transfer motor is currently in a stalled state.
-     * @return true if stalled
-     */
-    public boolean isStalled() {
-        return isStalled;
     }
 
     /**

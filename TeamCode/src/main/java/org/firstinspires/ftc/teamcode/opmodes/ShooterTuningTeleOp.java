@@ -216,9 +216,6 @@ public class ShooterTuningTeleOp extends OpMode {
 
         // --- 4. Shooting Sequence Controls (A / B Buttons) ---
         if (gamepad1.a) {
-            if (!isShootingSequenceActive) {
-                transfer.resetStall();
-            }
             isShootingSequenceActive = true;
             isManualGateOpen = false;
         } else if (gamepad1.b) {
@@ -238,7 +235,6 @@ public class ShooterTuningTeleOp extends OpMode {
             }
         } else {
             if (gamepad1.y) {
-                transfer.resetStall();
                 transfer.openShooterGate();
                 transfer.reverseTransfer();
             } else if (gamepad1.right_trigger > 0.1) {
@@ -282,7 +278,7 @@ public class ShooterTuningTeleOp extends OpMode {
 
         autoaim.update(false, false, robotPedroX, robotPedroY, robotPedroHeadingRad, selectedAlliance == Alliance.BLUE);
 
-        // --- Update Transfer Stall Detection ---
+        // --- Update Transfer Mechanism ---
         transfer.update();
 
         // --- 8. Telemetry Focused on Shooter Speed, P Factor, and F Factor ---

@@ -25,7 +25,7 @@ public class PollenShooterMechanism {
     private double p = 7.3;
     private double i = 1.0;
     private double d = 0.0;
-    private double f = 11200 / ((MAX_RPM * TICKS_PER_REV) / 60.0); // F = 4.0 per tuning
+    private double f = 4.5; // 11200 / ((MAX_RPM * TICKS_PER_REV) / 60.0)
 
     /**
      * Initializes the shooter hardware and configures closed-loop PIDF velocity control.
