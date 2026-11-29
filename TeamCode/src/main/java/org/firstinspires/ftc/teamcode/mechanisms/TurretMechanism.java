@@ -94,7 +94,7 @@ public class TurretMechanism {
 
     /**
      * Current calculated turret angle based on unwrapped encoder feedback and gear ratio.
-     * Zero degrees represents straight forward at initialization.
+     * Zero degrees (0.0°) represents the physical rest/default position facing REARWARD (180° opposite to robot front heading).
      * Unit: Degrees
      */
     private double currentTurretDeg = 0.0;
@@ -235,7 +235,7 @@ public class TurretMechanism {
     }
 
     /**
-     * Resets target angle to 0.0 degrees (straight forward).
+     * Resets target angle to 0.0 degrees (default rear-facing rest position).
      */
     public void center() {
         setTargetAngle(0.0);
@@ -244,7 +244,7 @@ public class TurretMechanism {
     /**
      * Gets the current unwrapped turret angle in degrees.
      *
-     * @return Current turret angle in degrees (0.0° = straight forward)
+     * @return Current turret angle in degrees (0.0° = rear-facing rest position)
      */
     public double getCurrentAngleDeg() {
         return currentTurretDeg;

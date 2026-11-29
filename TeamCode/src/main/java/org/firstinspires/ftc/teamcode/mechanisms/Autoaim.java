@@ -72,21 +72,12 @@ public class Autoaim {
             activeTargetX = targetCoords[0];
             activeTargetY = targetCoords[1];
 
-            // Calculate relative angle to target in Pedro Pathing coordinates
-            double deltaX = activeTargetX - robotPedroX;
-            double deltaY = activeTargetY - robotPedroY;
+            // Calculate relative turret angle to target in degrees using FieldCoordinates utility
+            calculatedTargetAngleDeg = FieldCoordinates.calculateTurretAngleDeg(
+                    robotPedroX, robotPedroY, robotPedroHeadingRad, activeTargetX, activeTargetY
+            );
 
-            double absoluteTargetAngleRad = Math.atan2(deltaY, deltaX);
-            double relativeAngleRad = Math.atan2(Math.sin(absoluteTargetAngleRad - robotPedroHeadingRad),
-                                                 Math.cos(absoluteTargetAngleRad - robotPedroHeadingRad));
-
-            calculatedTargetAngleDeg = Math.toDegrees(relativeAngleRad);
-
-            if (Math.abs(calculatedTargetAngleDeg) > MAX_TURRET_LIMIT_DEG) {
-                isClamped = true;
-            } else {
-                isClamped = false;
-            }
+            isClamped = Math.abs(calculatedTargetAngleDeg) > MAX_TURRET_LIMIT_DEG;
 
             turret.setTargetAngle(calculatedTargetAngleDeg + manualOffset);
         } else {

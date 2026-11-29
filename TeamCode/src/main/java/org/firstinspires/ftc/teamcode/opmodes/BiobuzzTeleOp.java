@@ -89,7 +89,7 @@ public class BiobuzzTeleOp extends OpMode {
         telemetry.addLine("Active: Drivetrain, Shooter, Transfer, Intake, Shooter Gate, Flower Ramp, Pinpoint Odom, Turret CR Servo");
         telemetry.addLine("");
         telemetry.addLine("=== ALLIANCE SELECTION REQUIRED ===");
-        telemetry.addLine("Press [B] for RED Alliance  (Pedro Start: 85, 132, -90°)");
+        telemetry.addLine("Press [B] for RED Alliance  (Pedro Start: 36.0, 9.0, -90°)");
         telemetry.addLine("Press [X] for BLUE Alliance (Pedro Start: 54.5, 8.5, 90°)");
     }
 
@@ -258,6 +258,8 @@ public class BiobuzzTeleOp extends OpMode {
         telemetry.addData("Pedro Pos (X, Y in)", "X: %.2f, Y: %.2f", robotPedroX, robotPedroY);
         telemetry.addData("Heading (Deg)", "%.1f°", pinpoint.getHeading(AngleUnit.DEGREES));
         telemetry.addData("FTC Pos (X, Y in)", "X: %.2f, Y: %.2f", pinpoint.getX(DistanceUnit.INCH), pinpoint.getY(DistanceUnit.INCH));
+        telemetry.addData("Mid-Match Reset [Back Button]", "Resets pose to %s Start (%s)",
+                selectedAlliance, selectedAlliance == Alliance.BLUE ? "54.5, 8.5, 90°" : "36.0, 9.0, -90°");
 
         TurretMechanism turret = autoaim.getTurretMechanism();
         telemetry.addData("--- TURRET MECHANISM ---", forceCenter ? "FORCE CENTER (LB)" : (autoaim.isAutoaimActive() ? "AUTO-AIM ENGAGED (LT)" : "IDLE CENTER"));
