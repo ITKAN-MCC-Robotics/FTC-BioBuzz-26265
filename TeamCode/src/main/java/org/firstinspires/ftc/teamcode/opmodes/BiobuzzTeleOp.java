@@ -10,6 +10,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.IntakeMechanism;
 import org.firstinspires.ftc.teamcode.mechanisms.PinpointMechanism;
 import org.firstinspires.ftc.teamcode.mechanisms.PollenShooterMechanism;
 import org.firstinspires.ftc.teamcode.mechanisms.TransferMechanism;
+import org.firstinspires.ftc.teamcode.mechanisms.TurretMechanism;
 
 /**
  * Biobuzz TeleOp OpMode
@@ -20,14 +21,15 @@ import org.firstinspires.ftc.teamcode.mechanisms.TransferMechanism;
  * - Transfer Motor & Shooter Servo Gate
  * - Intake Motor
  * - GoBilda Pinpoint Odometry Computer (Field Localization)
- * - Turret Autoaim (Axon Mini MK2 Servo "turretP" & Encoder "turretPfeedback")
+ * - Axon MINI MK2 CR Turret & Position Feedback Encoder
+ * - Turret Autoaim (Field-Relative Heading Control)
  *
  * Controls:
  * - Left Stick Y: Drive forward/backward
  * - Left Stick X: Strafe left/right
  * - Right Stick X: Rotate
  * - Left Trigger: Hold to engage Turret Autoaim
- * - Left Bumper: Force turret back to center position (0.5)
+ * - Left Bumper: Force turret back to center position (0.0°)
  * - A Button: Start shooting sequence (spins flywheel, opens gate & runs transfer motor when target speed reached)
  * - B Button: Stop shooting sequence (closes gate & stops transfer motor)
  * - X Button: Toggle flywheel on/off (default 3000 RPM)
@@ -37,7 +39,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.TransferMechanism;
  * - Back Button: Reset Pinpoint Odometry position & IMU to alliance starting pose
  * - D-Pad Up: Increase shooter flywheel speed (100 RPM)
  * - D-Pad Down: Decrease shooter flywheel speed (100 RPM)
- * - D-Pad Right: Toggle Flower Ramp servo position (Open 0.435 / Closed 0.75)
+ * - D-Pad Right: Toggle Flower Ramp servo position (Open 0.0 / Closed 1.0)
  * - D-Pad Left: Toggle Shooter Gate servo position (Open 0.53 / Closed 0.66)
  */
 @TeleOp(name = "Biobuzz TeleOp", group = "TeleOp")
@@ -84,7 +86,7 @@ public class BiobuzzTeleOp extends OpMode {
         autoaim.init(hardwareMap);
 
         telemetry.addLine("=== BIOBUZZ TELEOP INITIALIZED ===");
-        telemetry.addLine("Active: Drivetrain, Shooter, Transfer, Intake, Shooter Gate, Flower Ramp, Pinpoint Odom, Turret Autoaim");
+        telemetry.addLine("Active: Drivetrain, Shooter, Transfer, Intake, Shooter Gate, Flower Ramp, Pinpoint Odom, Turret CR Servo");
         telemetry.addLine("");
         telemetry.addLine("=== ALLIANCE SELECTION REQUIRED ===");
         telemetry.addLine("Press [B] for RED Alliance  (Pedro Start: 85, 132, -90°)");
@@ -236,7 +238,7 @@ public class BiobuzzTeleOp extends OpMode {
         }
 
         // --- 7. Turret Autoaim Execution ---
-        // Left Trigger engages auto-aim; Left Bumper manually forces center position (0.5)
+        // Left Trigger engages auto-aim; Left Bumper manually forces center position (0.0°)
         boolean engageAutoaim = gamepad1.left_trigger > 0.1;
         boolean forceCenter = gamepad1.left_bumper;
 
@@ -257,13 +259,13 @@ public class BiobuzzTeleOp extends OpMode {
         telemetry.addData("Heading (Deg)", "%.1f°", pinpoint.getHeading(AngleUnit.DEGREES));
         telemetry.addData("FTC Pos (X, Y in)", "X: %.2f, Y: %.2f", pinpoint.getX(DistanceUnit.INCH), pinpoint.getY(DistanceUnit.INCH));
 
-        telemetry.addData("--- TURRET AUTOAIM ---", forceCenter ? "FORCE CENTER (LB)" : (autoaim.isAutoaimActive() ? "AUTO-AIM ENGAGED (LT)" : "IDLE CENTER"));
+        TurretMechanism turret = autoaim.getTurretMechanism();
+        telemetry.addData("--- TURRET MECHANISM ---", forceCenter ? "FORCE CENTER (LB)" : (autoaim.isAutoaimActive() ? "AUTO-AIM ENGAGED (LT)" : "IDLE CENTER"));
+        telemetry.addData("Turret Current (deg)", "%.2f°", turret.getCurrentAngleDeg());
+        telemetry.addData("Turret Target (deg)", "%.2f°", turret.getTargetAngleDeg());
+        telemetry.addData("Turret Raw Voltage (V)", "%.2f V", turret.getRawVoltage());
         telemetry.addData("Active Goal Target (X, Y)", "X: %.2f, Y: %.2f", autoaim.getActiveTargetX(), autoaim.getActiveTargetY());
-        telemetry.addData("Turret Servo Pos", "%.3f %s", autoaim.getTurretPosition(), autoaim.isServoAttached() ? "(SERVO OK)" : "(SERVO MISSING)");
-        telemetry.addData("Target Angle (Calc)", "%.1f°", autoaim.getCalculatedTargetAngleDeg());
-        telemetry.addData("Turret Angle (Clamped)", "%.1f° %s", autoaim.getClampedTurretAngleDeg(), autoaim.isClamped() ? "[LIMIT " + Autoaim.MAX_TURRET_LIMIT_DEG + "°]" : "");
-        telemetry.addData("Feedback Encoder", "%s | Volts: %.2f V | Angle: %.1f°",
-                autoaim.isEncoderAttached() ? "OK" : "MISSING", autoaim.getFeedbackVoltage(), autoaim.getFeedbackAngleDeg());
+        telemetry.addData("Feedback Encoder", "%s | Volts: %.2f V", autoaim.isEncoderAttached() ? "OK" : "MISSING", autoaim.getFeedbackVoltage());
 
         telemetry.addData("--- SHOOTER (READY) ---", "");
         telemetry.addData("Shooting Sequence", isShootingSequenceActive ? "ACTIVE" : "STOPPED");
@@ -279,7 +281,7 @@ public class BiobuzzTeleOp extends OpMode {
         telemetry.addData("Gate Servo Position", "%.3f", transfer.getShooterGatePosition());
 
         telemetry.addData("--- FLOWER RAMP ---", transfer.isFlowerRampAttached() ? "SERVO READY" : "SERVO UNCONFIGURED / NULL");
-        telemetry.addData("Flower Ramp State", transfer.isFlowerRampOpen() ? "OPEN (0.435)" : "CLOSED (0.75)");
+        telemetry.addData("Flower Ramp State", transfer.isFlowerRampOpen() ? "OPEN (0.0)" : "CLOSED (1.0)");
         telemetry.addData("Flower Ramp Position", "%.3f", transfer.getFlowerRampPosition());
 
         telemetry.addData("--- INTAKE (READY) ---", "");
@@ -297,5 +299,6 @@ public class BiobuzzTeleOp extends OpMode {
         transfer.closeShooterGate();
         transfer.closeFlowerRamp();
         shooter.stopShooter();
+        autoaim.stop();
     }
 }

@@ -4,7 +4,9 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.PwmControl;
 import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.ServoImplEx;
 import org.firstinspires.ftc.robotcore.external.navigation.CurrentUnit;
 
 /**
@@ -17,8 +19,8 @@ public class TransferMechanism {
     public static final double GATE_CLOSED_POS = 0.66;
 
     // Flower Ramp Servo positions
-    public static final double FLOWER_RAMP_CLOSED_POS = 0.75;
-    public static final double FLOWER_RAMP_OPEN_POS = 0.44;
+    public static final double FLOWER_RAMP_CLOSED_POS = 1.0;
+    public static final double FLOWER_RAMP_OPEN_POS = 0.0;
 
     private DcMotorEx transferMotor;
     private Servo shooterPgate;
@@ -49,6 +51,9 @@ public class TransferMechanism {
         // Try hardware lookup for flower ramp servo with fallbacks
         flowerRamp = getHardwareWithFallback(hwMap, Servo.class, "flowerRamp", "ramp");
         if (flowerRamp != null) {
+            if (flowerRamp instanceof ServoImplEx) {
+                ((ServoImplEx) flowerRamp).setPwmRange(new PwmControl.PwmRange(500, 2500));
+            }
             closeFlowerRamp();
         }
     }
@@ -184,7 +189,7 @@ public class TransferMechanism {
     }
 
     /**
-     * Toggles flower ramp servo position between open (0.435) and closed (0.75).
+     * Toggles flower ramp servo position between open (0.0) and closed (1.0).
      */
     public void toggleFlowerRamp() {
         if (flowerRampOpen) {

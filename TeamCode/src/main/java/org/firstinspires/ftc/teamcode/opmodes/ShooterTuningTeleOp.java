@@ -326,5 +326,6 @@ public class ShooterTuningTeleOp extends OpMode {
         transfer.closeShooterGate();
         transfer.closeFlowerRamp();
         shooter.stopShooter();
+        autoaim.stop();
     }
 }

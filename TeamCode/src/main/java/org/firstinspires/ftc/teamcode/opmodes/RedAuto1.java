@@ -197,6 +197,7 @@ public class RedAuto1 extends OpMode {
         transfer.closeShooterGate();
         shooter.stopShooter();
         autoaim.resetPosition();
+        autoaim.stop();
     }
 
     /**
