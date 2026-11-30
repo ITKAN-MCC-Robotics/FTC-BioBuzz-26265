@@ -8,6 +8,13 @@ import com.pedropathing.util.Timer;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
+import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
+import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
+import org.firstinspires.ftc.teamcode.opmodes.BiobuzzTeleOp.Alliance;
+import org.firstinspires.ftc.teamcode.utilities.FieldCoordinates;
+import org.firstinspires.ftc.teamcode.utilities.PoseStorage;
+
 /**
  * Basic PedroPathing autonomous that just moves 10 units forward.
  * Stripped of all other mechanisms (intake, shooter, Limelight).
@@ -93,7 +100,16 @@ public class TestAuto extends OpMode {
 
     @Override
     public void stop() {
-        // Nothing special to stop for pure movement
+        if (follower != null) {
+            Pose p = follower.getPose();
+            double ftcX = FieldCoordinates.pedroToFtcX(p.getX(), p.getY());
+            double ftcY = FieldCoordinates.pedroToFtcY(p.getX(), p.getY());
+            double ftcHeadingDeg = FieldCoordinates.pedroToFtcHeading(Math.toDegrees(p.getHeading()));
+
+            PoseStorage.currentPose = new Pose2D(DistanceUnit.INCH, ftcX, ftcY, AngleUnit.DEGREES, ftcHeadingDeg);
+            PoseStorage.currentAlliance = Alliance.RED;
+            PoseStorage.hasAutoRun = true;
+        }
     }
 
     // ============================

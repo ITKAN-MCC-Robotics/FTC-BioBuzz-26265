@@ -11,6 +11,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.PinpointMechanism;
 import org.firstinspires.ftc.teamcode.mechanisms.PollenShooterMechanism;
 import org.firstinspires.ftc.teamcode.mechanisms.TransferMechanism;
 import org.firstinspires.ftc.teamcode.mechanisms.TurretMechanism;
+import org.firstinspires.ftc.teamcode.utilities.PoseStorage;
 
 /**
  * Biobuzz TeleOp OpMode
@@ -82,39 +83,60 @@ public class BiobuzzTeleOp extends OpMode {
         transfer.init(hardwareMap);
         shooter.init(hardwareMap);
         intake.init(hardwareMap);
-        pinpoint.init(hardwareMap);
         autoaim.init(hardwareMap);
 
-        telemetry.addLine("=== BIOBUZZ TELEOP INITIALIZED ===");
-        telemetry.addLine("Active: Drivetrain, Shooter, Transfer, Intake, Shooter Gate, Flower Ramp, Pinpoint Odom, Turret CR Servo");
-        telemetry.addLine("");
-        telemetry.addLine("=== ALLIANCE SELECTION REQUIRED ===");
-        telemetry.addLine("Press [B] for RED Alliance  (Pedro Start: 36.0, 9.0, -90°)");
-        telemetry.addLine("Press [X] for BLUE Alliance (Pedro Start: 54.5, 8.5, 90°)");
+        if (PoseStorage.hasAutoRun && PoseStorage.currentPose != null) {
+            // Restore pose and alliance preserved from Autonomous
+            pinpoint.initWithoutReset(hardwareMap);
+            pinpoint.setPosition(PoseStorage.currentPose);
+            selectedAlliance = PoseStorage.currentAlliance;
+
+            telemetry.addLine("=== BIOBUZZ TELEOP INITIALIZED (AUTO POSE RESTORED) ===");
+            telemetry.addData("Restored Alliance", selectedAlliance);
+            telemetry.addData("Restored Pedro Start Pose", "X: %.1f\", Y: %.1f\", Heading: %.1f°",
+                    pinpoint.getPedroX(), pinpoint.getPedroY(), pinpoint.getHeading(AngleUnit.DEGREES));
+        } else {
+            // Standalone init (practice / testing)
+            pinpoint.init(hardwareMap);
+
+            telemetry.addLine("=== BIOBUZZ TELEOP INITIALIZED (STANDALONE) ===");
+            telemetry.addLine("Active: Drivetrain, Shooter, Transfer, Intake, Shooter Gate, Flower Ramp, Pinpoint Odom, Turret CR Servo");
+            telemetry.addLine("");
+            telemetry.addLine("=== ALLIANCE SELECTION REQUIRED ===");
+            telemetry.addLine("Press [B] for RED Alliance  (Pedro Start: 36.0, 9.0, -90°)");
+            telemetry.addLine("Press [X] for BLUE Alliance (Pedro Start: 54.5, 8.5, 90°)");
+        }
     }
 
     @Override
     public void init_loop() {
-        if (gamepad1.b) {
-            selectedAlliance = Alliance.RED;
-            pinpoint.resetToAudienceWallRed();
-        } else if (gamepad1.x) {
-            selectedAlliance = Alliance.BLUE;
-            pinpoint.resetToAudienceWallBlue();
-        }
+        if (!PoseStorage.hasAutoRun) {
+            if (gamepad1.b) {
+                selectedAlliance = Alliance.RED;
+                pinpoint.resetToAudienceWallRed();
+            } else if (gamepad1.x) {
+                selectedAlliance = Alliance.BLUE;
+                pinpoint.resetToAudienceWallBlue();
+            }
 
-        telemetry.addLine("=== ALLIANCE SELECTION ===");
-        telemetry.addLine("Press [B] for RED Alliance | Press [X] for BLUE Alliance");
-        telemetry.addData("Selected Alliance", selectedAlliance == Alliance.UNSELECTED ? "NONE (Default: RED)" : selectedAlliance);
-        telemetry.addData("Pedro Start Pose", "X: %.1f\", Y: %.1f\", Heading: %.1f°",
-                pinpoint.getPedroX(), pinpoint.getPedroY(), pinpoint.getHeading(AngleUnit.DEGREES));
+            telemetry.addLine("=== ALLIANCE SELECTION ===");
+            telemetry.addLine("Press [B] for RED Alliance | Press [X] for BLUE Alliance");
+            telemetry.addData("Selected Alliance", selectedAlliance == Alliance.UNSELECTED ? "NONE (Default: RED)" : selectedAlliance);
+            telemetry.addData("Pedro Start Pose", "X: %.1f\", Y: %.1f\", Heading: %.1f°",
+                    pinpoint.getPedroX(), pinpoint.getPedroY(), pinpoint.getHeading(AngleUnit.DEGREES));
+        } else {
+            telemetry.addLine("=== AUTO POSE ACTIVE ===");
+            telemetry.addData("Selected Alliance", selectedAlliance);
+            telemetry.addData("Current Pedro Pose", "X: %.1f\", Y: %.1f\", Heading: %.1f°",
+                    pinpoint.getPedroX(), pinpoint.getPedroY(), pinpoint.getHeading(AngleUnit.DEGREES));
+        }
         telemetry.update();
     }
 
     @Override
     public void start() {
-        // Fallback: If no alliance selected during init_loop, default to RED alliance
-        if (selectedAlliance == Alliance.UNSELECTED) {
+        // Fallback: If no alliance selected during init_loop and Auto did not run, default to RED alliance
+        if (!PoseStorage.hasAutoRun && selectedAlliance == Alliance.UNSELECTED) {
             selectedAlliance = Alliance.RED;
             pinpoint.resetToAudienceWallRed();
         }
@@ -302,5 +324,8 @@ public class BiobuzzTeleOp extends OpMode {
         transfer.closeFlowerRamp();
         shooter.stopShooter();
         autoaim.stop();
+
+        // Reset PoseStorage so next TeleOp run starts clean if run standalone
+        PoseStorage.hasAutoRun = false;
     }
 }

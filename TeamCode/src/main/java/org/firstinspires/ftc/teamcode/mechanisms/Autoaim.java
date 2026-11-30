@@ -6,7 +6,7 @@ import org.firstinspires.ftc.teamcode.utilities.FieldCoordinates;
 /**
  * Autoaim Mechanism for Biobuzz robot.
  * Delegates closed-loop positioning and continuous-rotation hardware management to {@link TurretMechanism}.
- *
+ * <p>
  * Computes goal-targeting angles based on robot pose (from Pinpoint Odometry / Pedro Pathing)
  * and feeds the calculated target angle to the TurretMechanism.
  */

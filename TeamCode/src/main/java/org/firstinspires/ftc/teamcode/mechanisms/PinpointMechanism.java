@@ -64,6 +64,36 @@ public class PinpointMechanism {
     }
 
     /**
+     * Initializes the Pinpoint Odometry Computer WITHOUT clearing position or IMU calibration.
+     * Used when preserving tracked pose from Autonomous into TeleOp.
+     * @param hwMap HardwareMap from OpMode
+     */
+    public void initWithoutReset(HardwareMap hwMap) {
+        initWithoutReset(hwMap, "pinpoint");
+    }
+
+    /**
+     * Initializes the Pinpoint Odometry Computer WITHOUT clearing position or IMU calibration.
+     * Used when preserving tracked pose from Autonomous into TeleOp.
+     * @param hwMap HardwareMap from OpMode
+     * @param deviceName Hardware map device name
+     */
+    public void initWithoutReset(HardwareMap hwMap, String deviceName) {
+        try {
+            pinpoint = hwMap.get(GoBildaPinpointDriver.class, deviceName);
+            pinpoint.setOffsets(xPodOffsetMm, yPodOffsetMm, DistanceUnit.MM);
+            pinpoint.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
+            pinpoint.setEncoderDirections(
+                    GoBildaPinpointDriver.EncoderDirection.FORWARD,
+                    GoBildaPinpointDriver.EncoderDirection.FORWARD
+            );
+            isInitialized = true;
+        } catch (Exception e) {
+            isInitialized = false;
+        }
+    }
+
+    /**
      * Sets the physical offsets of the odometry pods relative to the robot's tracking center.
      * @param xOffset X pod sideways offset (positive = left of tracking center)
      * @param yOffset Y pod forward offset (positive = forward of tracking center)
